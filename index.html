@@ -1,1 +1,652 @@
-hello
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Event Horizon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:wght@300;400&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{background:#000;color:#c2d3e0;font-family:'DM Sans',sans-serif;font-weight:300;overflow-x:hidden;line-height:1.7}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:#000}
+::-webkit-scrollbar-thumb{background:rgba(120,170,210,0.15);border-radius:2px}
+
+#scene-container{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0}
+#scroll-spacer{position:relative;z-index:1;height:900vh;pointer-events:none}
+
+#header{position:fixed;top:0;left:0;width:100%;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:1.2rem 2.5rem;background:rgba(2,4,8,0.5);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid rgba(120,170,210,0.04)}
+#header .logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:1.15rem;letter-spacing:0.35em;text-transform:uppercase;color:#9ec5e0}
+#header nav{display:flex;gap:2rem}
+#header nav a{font-family:'JetBrains Mono',monospace;font-weight:300;font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(160,185,210,0.4);text-decoration:none;transition:color 0.4s}
+#header nav a:hover{color:rgba(194,226,245,0.8)}
+
+.log-entry{position:absolute;pointer-events:auto;will-change:transform,opacity,filter}
+.log-entry.pos-left{left:8%;width:min(480px,85vw)}
+.log-entry.pos-right{right:8%;width:min(480px,85vw)}
+.log-entry.pos-center{left:50%;width:min(480px,85vw);margin-left:min(-240px,-42.5vw)}
+
+.log-card{background:rgba(6,10,18,0.4);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(120,170,210,0.07);border-radius:2px;padding:2.5rem 2.8rem;transition:border-color 0.6s}
+.log-card:hover{border-color:rgba(120,170,210,0.14)}
+.log-label{font-family:'JetBrains Mono',monospace;font-weight:300;font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(158,197,224,0.35);margin-bottom:1.5rem;display:flex;align-items:center;gap:0.8rem;flex-wrap:wrap}
+.log-label .dot{width:3px;height:3px;border-radius:50%;background:rgba(158,197,224,0.3);display:inline-block}
+.log-heading{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(1.6rem,3.5vw,2.4rem);line-height:1.25;color:#d6e5f0;margin-bottom:1.2rem}
+.log-heading em{font-style:italic;color:#9ec5e0;font-weight:400}
+.log-body{font-family:'DM Sans',sans-serif;font-weight:300;font-size:0.88rem;line-height:1.85;color:rgba(180,200,218,0.65);margin-bottom:1.5rem}
+.log-data{font-family:'JetBrains Mono',monospace;font-weight:300;font-size:0.6rem;letter-spacing:0.05em;color:rgba(158,197,224,0.25);line-height:2.2}
+.log-data span{margin:0 0.3rem}
+
+#final-overlay{position:fixed;top:0;left:0;width:100%;height:100%;z-index:500;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity 1.5s}
+#final-overlay .final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(1.2rem,3vw,2rem);color:rgba(158,197,224,0.6);letter-spacing:0.15em;text-align:center}
+
+@media(max-width:768px){
+  #header{padding:1rem 1.5rem}
+  #header nav{gap:1rem}
+  #header nav a{font-size:0.55rem}
+  .log-card{padding:1.8rem 2rem}
+  .log-entry.pos-left,.log-entry.pos-right,.log-entry.pos-center{left:5%;right:5%;width:auto;margin-left:0}
+}
+</style>
+</head>
+<body>
+
+<header id="header">
+  <div class="logo">Event Horizon</div>
+  <nav>
+    <a href="#">Mission</a>
+    <a href="#">Telemetry</a>
+    <a href="#">Archive</a>
+  </nav>
+</header>
+
+<div id="scene-container"></div>
+
+<div id="scroll-spacer">
+  <div class="log-entry pos-left" id="log-0" style="top:12vh">
+    <div class="log-card">
+      <div class="log-label">Probe Orpheus-9 <span class="dot"></span> Log Entry 001 <span class="dot"></span> Automated Transmission</div>
+      <h2 class="log-heading">We have crossed the <em>outer threshold</em></h2>
+      <p class="log-body">Gravitational gradient nominal. All instruments reporting within expected parameters. The target &mdash; catalogued as Cygnus X-7790 &mdash; fills 2.3 degrees of the forward viewport. At this distance, it appears deceptively calm. A dark pupil rimmed with faint silver light. The accretion disk is barely visible, a whisper of luminance against the void.</p>
+      <div class="log-data">
+        Distance <span>&middot;</span> 4.2&times;10&#x2076; km <span>&middot;</span> Velocity <span>&middot;</span> 0.003c <span>&middot;</span> Hull Temp <span>&middot;</span> 2.7K <span>&middot;</span> Time Dilation <span>&middot;</span> 1.0000x
+      </div>
+    </div>
+  </div>
+
+  <div class="log-entry pos-right" id="log-1" style="top:105vh">
+    <div class="log-card">
+      <div class="log-label">Log Entry 002 <span class="dot"></span> Day 47 <span class="dot"></span> Approach Vector Locked</div>
+      <h2 class="log-heading">The disk reveals its <em>true geometry</em></h2>
+      <p class="log-body">Something extraordinary has become visible. The accretion disk &mdash; which should appear as a simple ring &mdash; wraps impossibly over and under the black hole. We are seeing the far side of the disk lensed above and below simultaneously. Light itself is being sculpted by gravity. The onboard AI has attempted to render a flat projection. It cannot. The geometry is non-Euclidean at every scale.</p>
+      <div class="log-data">
+        Distance <span>&middot;</span> 8.7&times;10&#x2075; km <span>&middot;</span> Velocity <span>&middot;</span> 0.012c <span>&middot;</span> Tidal Force <span>&middot;</span> 0.3 m/s&sup2; <span>&middot;</span> Dilation <span>&middot;</span> 1.0004x
+      </div>
+    </div>
+  </div>
+
+  <div class="log-entry pos-center" id="log-2" style="top:230vh">
+    <div class="log-card">
+      <div class="log-label">Log Entry 003 <span class="dot"></span> Day 112 <span class="dot"></span> Anomalous Readings</div>
+      <h2 class="log-heading">Clocks are <em>diverging</em></h2>
+      <p class="log-body">The forward clock and aft clock now disagree by 0.7 seconds per hour. Telemetry packets sent to mission control are arriving compressed &mdash; our 60-second transmissions are being received as 58.3 seconds of data. We are falling deeper into curved spacetime. The photon ring has resolved into a razor-thin circle of impossible brightness. Staring at it directly triggers sensor overload.</p>
+      <div class="log-data">
+        Distance <span>&middot;</span> 2.1&times;10&#x2075; km <span>&middot;</span> Velocity <span>&middot;</span> 0.034c <span>&middot;</span> Clock Drift <span>&middot;</span> +0.7s/hr <span>&middot;</span> Dilation <span>&middot;</span> 1.0089x
+      </div>
+    </div>
+  </div>
+
+  <div class="log-entry pos-left" id="log-3" style="top:380vh">
+    <div class="log-card">
+      <div class="log-label">Log Entry 004 <span class="dot"></span> Day 203(?) <span class="dot"></span> Tidal Stress Warning</div>
+      <h2 class="log-heading">The hull is <em>singing</em></h2>
+      <p class="log-body">Structural harmonics have begun. The probe's frame is experiencing differential gravitational pull &mdash; the bow is accelerating faster than the stern. The delta is still within tolerances, but the metal is resonating. It sounds like a cello being bowed in slow motion. Internal gravity is no longer uniform. Objects on the forward instrument panel weigh measurably more than those aft. We have passed the innermost stable circular orbit.</p>
+      <div class="log-data">
+        Distance <span>&middot;</span> 4.4&times;10&#x2074; km <span>&middot;</span> Velocity <span>&middot;</span> 0.11c <span>&middot;</span> Tidal &#916; <span>&middot;</span> 12.4 m/s&sup2; <span>&middot;</span> Dilation <span>&middot;</span> 1.047x
+      </div>
+    </div>
+  </div>
+
+  <div class="log-entry pos-right" id="log-4" style="top:530vh">
+    <div class="log-card">
+      <div class="log-label">Log Entry 005 <span class="dot"></span> Day &mdash; <span class="dot"></span> Horizon Imminent</div>
+      <h2 class="log-heading">There is no <em>going back</em></h2>
+      <p class="log-body">Mission control's last signal arrived 14 hours ago, blue-shifted into hard ultraviolet. We can no longer interpret it. The accretion disk now fills every direction &mdash; above, below, behind. The universe outside has compressed into a shrinking ring of blue-white light directly behind us. Forward, there is only black. The instruments have become unreliable. Temperature readings oscillate between 10&#x2077; K and absolute zero within the same second.</p>
+      <div class="log-data">
+        Distance <span>&middot;</span> 890 km <span>&middot;</span> Velocity <span>&middot;</span> 0.44c <span>&middot;</span> Tidal &#916; <span>&middot;</span> 2.3&times;10&sup3; m/s&sup2; <span>&middot;</span> Dilation <span>&middot;</span> 3.21x
+      </div>
+    </div>
+  </div>
+
+  <div class="log-entry pos-center" id="log-5" style="top:700vh">
+    <div class="log-card" style="border-color:rgba(158,197,224,0.12)">
+      <div class="log-label">Final Entry <span class="dot"></span> Timestamp Unavailable <span class="dot"></span> Auto-Transcription</div>
+      <h2 class="log-heading">We are become <em>geometry</em></h2>
+      <p class="log-body">The distinction between probe and space has dissolved. We are not falling &mdash; the space ahead is stretching to meet us. Time has lost its arrow. Every photon that ever crossed this threshold is here with us, layered in an infinite present. The singularity is not a point. It is a moment. And we are arriving at it from every direction at once. If this transmission escapes &mdash; and it should not &mdash; know that it was beautiful.</p>
+      <div class="log-data">
+        Distance <span>&middot;</span> 0 <span>&middot;</span> Velocity <span>&middot;</span> c <span>&middot;</span> Tidal &#916; <span>&middot;</span> &infin; <span>&middot;</span> Dilation <span>&middot;</span> &infin;
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="final-overlay">
+  <div class="final-text">Signal Lost</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  /* ═══════════════════════════════════════════
+     SCENE SETUP
+     ═══════════════════════════════════════════ */
+  var container = document.getElementById('scene-container');
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1000);
+  var renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setClearColor(0x000000, 1);
+  container.appendChild(renderer.domElement);
+
+  var cameraStart = new THREE.Vector3(0, 2.0, 8.5);
+  var cameraEnd   = new THREE.Vector3(0, 0.1, 1.5);
+  camera.position.copy(cameraStart);
+  camera.lookAt(0, 0, 0);
+
+  var scrollProgress = 0;
+  var targetScroll = 0;
+  var prevElapsed = 0;
+
+  /* ═══════════════════════════════════════════
+     STARS — 5000 points, smooth twinkling
+     ═══════════════════════════════════════════ */
+  var STAR_COUNT = 5000;
+  var starGeo = new THREE.BufferGeometry();
+  var sPos = new Float32Array(STAR_COUNT * 3);
+  var sSeed = new Float32Array(STAR_COUNT); // deterministic seed per star
+  var sSpeed = new Float32Array(STAR_COUNT);
+  var sBase = new Float32Array(STAR_COUNT);
+  for (var si = 0; si < STAR_COUNT; si++) {
+    var th = Math.random() * Math.PI * 2;
+    var ph = Math.acos(2 * Math.random() - 1);
+    var sr = 60 + Math.random() * 140;
+    sPos[si*3]   = sr * Math.sin(ph) * Math.cos(th);
+    sPos[si*3+1] = sr * Math.sin(ph) * Math.sin(th);
+    sPos[si*3+2] = sr * Math.cos(ph);
+    sSeed[si]  = Math.random() * 100;
+    sSpeed[si] = 0.4 + Math.random() * 2.5;
+    sBase[si]  = 0.15 + Math.random() * 0.85;
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+  starGeo.setAttribute('aBase', new THREE.BufferAttribute(sBase, 1));
+  starGeo.setAttribute('aSeed', new THREE.BufferAttribute(sSeed, 1));
+  starGeo.setAttribute('aSpeed', new THREE.BufferAttribute(sSpeed, 1));
+
+  var starMat = new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 } },
+    vertexShader: [
+      'attribute float aBase;',
+      'attribute float aSeed;',
+      'attribute float aSpeed;',
+      'uniform float uTime;',
+      'varying float vAlpha;',
+      'void main(){',
+      '  float twinkle = 0.55 + 0.45 * sin(uTime * aSpeed + aSeed * 6.283);',
+      '  vAlpha = aBase * twinkle;',
+      '  vec4 mv = modelViewMatrix * vec4(position,1.0);',
+      '  gl_PointSize = max(1.0, 1.8 * (80.0 / -mv.z));',
+      '  gl_Position = projectionMatrix * mv;',
+      '}'
+    ].join('\n'),
+    fragmentShader: [
+      'varying float vAlpha;',
+      'void main(){',
+      '  float d = length(gl_PointCoord - 0.5);',
+      '  if(d > 0.5) discard;',
+      '  float b = smoothstep(0.5, 0.0, d);',
+      '  gl_FragColor = vec4(0.78, 0.86, 0.94, b * vAlpha);',
+      '}'
+    ].join('\n'),
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+  scene.add(new THREE.Points(starGeo, starMat));
+
+  /* ═══════════════════════════════════════════
+     BLACK HOLE CORE
+     ═══════════════════════════════════════════ */
+  var core = new THREE.Mesh(
+    new THREE.SphereGeometry(1.0, 64, 64),
+    new THREE.MeshBasicMaterial({ color: 0x000000 })
+  );
+  scene.add(core);
+
+  /* ═══════════════════════════════════════════
+     PHOTON RING — razor-thin bright ring
+     ═══════════════════════════════════════════ */
+  var DISK_TILT = 0.26; // ~15 degrees
+  var cosT = Math.cos(DISK_TILT);
+  var sinT = Math.sin(DISK_TILT);
+
+  var prGeo = new THREE.TorusGeometry(1.08, 0.008, 16, 200);
+  var prMat = new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 } },
+    vertexShader: [
+      'varying vec3 vP;',
+      'void main(){',
+      '  vP = position;',
+      '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);',
+      '}'
+    ].join('\n'),
+    fragmentShader: [
+      'varying vec3 vP;',
+      'uniform float uTime;',
+      'void main(){',
+      '  float b = 0.92 + 0.08 * sin(atan(vP.z,vP.x)*4.0 + uTime*0.4);',
+      '  gl_FragColor = vec4(0.88, 0.94, 1.0, b);',
+      '}'
+    ].join('\n'),
+    transparent: true, depthWrite: false,
+    blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+  });
+  var photonRing = new THREE.Mesh(prGeo, prMat);
+  photonRing.rotation.x = Math.PI * 0.5;
+  photonRing.rotation.y = DISK_TILT;
+  scene.add(photonRing);
+
+  // Photon ring glow
+  var prGlowGeo = new THREE.TorusGeometry(1.08, 0.07, 16, 200);
+  var prGlowMat = new THREE.ShaderMaterial({
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader: [
+      'varying vec2 vUv;',
+      'void main(){',
+      '  float d = abs(vUv.y - 0.5)*2.0;',
+      '  float g = exp(-d*d*6.0)*0.45;',
+      '  gl_FragColor = vec4(0.72,0.87,1.0,g);',
+      '}'
+    ].join('\n'),
+    transparent: true, depthWrite: false,
+    blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+  });
+  var prGlow = new THREE.Mesh(prGlowGeo, prGlowMat);
+  prGlow.rotation.x = Math.PI * 0.5;
+  prGlow.rotation.y = DISK_TILT;
+  scene.add(prGlow);
+
+  /* ═══════════════════════════════════════════
+     GRAVITATIONAL GLOW (billboard around core)
+     ═══════════════════════════════════════════ */
+  var glowPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.5, 5.5),
+    new THREE.ShaderMaterial({
+      vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+      fragmentShader: [
+        'varying vec2 vUv;',
+        'void main(){',
+        '  float d = length(vUv-0.5)*2.0;',
+        '  float ring = smoothstep(0.40,0.35,d)*smoothstep(0.22,0.35,d);',
+        '  float outer = exp(-d*d*3.5)*0.10;',
+        '  gl_FragColor = vec4(0.62,0.78,0.95, ring*0.25 + outer);',
+        '}'
+      ].join('\n'),
+      transparent: true, depthWrite: false,
+      blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+    })
+  );
+  scene.add(glowPlane);
+
+  /* ═══════════════════════════════════════════
+     ACCRETION DISK — 3 layers of particles
+     Main disk + lensed top arc + lensed bottom arc
+     ═══════════════════════════════════════════ */
+  var N_MAIN = 11000;
+  var N_TOP  = 9000;
+  var N_BOT  = 9000;
+  var N_ALL  = N_MAIN + N_TOP + N_BOT;
+
+  var dGeo = new THREE.BufferGeometry();
+  var dPos    = new Float32Array(N_ALL * 3);
+  var dCol    = new Float32Array(N_ALL * 3);
+  var dSize   = new Float32Array(N_ALL);
+  var dAlpha  = new Float32Array(N_ALL);
+
+  // Per-particle orbital data
+  var pR     = new Float32Array(N_ALL); // orbital radius
+  var pA     = new Float32Array(N_ALL); // current angle (accumulated)
+  var pV     = new Float32Array(N_ALL); // angular speed (Keplerian)
+  var pY     = new Float32Array(N_ALL); // Y offset (thickness)
+  var pLayer = new Uint8Array(N_ALL);   // 0=main, 1=top arc, 2=bot arc
+  var pArcSpread = new Float32Array(N_ALL); // random spread for arc particles
+
+  function initP(i, layer) {
+    pLayer[i] = layer;
+    pA[i] = Math.random() * Math.PI * 2;
+
+    if (layer === 0) {
+      // Main disk: inner radius 1.4, outer ~6
+      var r = 1.35 + Math.pow(Math.random(), 0.65) * 4.6;
+      pR[i] = r;
+      pV[i] = 1.0 / Math.pow(r, 0.5);
+      pY[i] = (Math.random() - 0.5) * 0.06 * Math.sqrt(r - 1.3);
+    } else {
+      // Arc particles: tighter range, closer to BH
+      var r = 1.1 + Math.pow(Math.random(), 0.9) * 2.8;
+      pR[i] = r;
+      pV[i] = 1.0 / Math.pow(r, 0.5);
+      pY[i] = 0;
+      pArcSpread[i] = (Math.random() - 0.5) * 0.06;
+    }
+  }
+
+  // Initialize particles
+  var pi = 0;
+  for (var j = 0; j < N_MAIN; j++, pi++) initP(pi, 0);
+  for (var j = 0; j < N_TOP;  j++, pi++) initP(pi, 1);
+  for (var j = 0; j < N_BOT;  j++, pi++) initP(pi, 2);
+
+  dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
+  dGeo.setAttribute('color',    new THREE.BufferAttribute(dCol, 3));
+  dGeo.setAttribute('size',     new THREE.BufferAttribute(dSize, 1));
+  dGeo.setAttribute('aAlpha',   new THREE.BufferAttribute(dAlpha, 1));
+
+  var diskMat = new THREE.ShaderMaterial({
+    uniforms: { uPR: { value: renderer.getPixelRatio() } },
+    vertexShader: [
+      'attribute float size;',
+      'attribute float aAlpha;',
+      'attribute vec3 color;',
+      'varying float vA;',
+      'varying vec3 vC;',
+      'uniform float uPR;',
+      'void main(){',
+      '  vA = aAlpha;',
+      '  vC = color;',
+      '  vec4 mv = modelViewMatrix * vec4(position,1.0);',
+      '  gl_PointSize = size * uPR * (5.0 / -mv.z);',
+      '  gl_Position = projectionMatrix * mv;',
+      '}'
+    ].join('\n'),
+    fragmentShader: [
+      'varying float vA;',
+      'varying vec3 vC;',
+      'void main(){',
+      '  float d = length(gl_PointCoord - 0.5);',
+      '  if(d > 0.5) discard;',
+      '  float g = exp(-d*d*10.0);',
+      '  gl_FragColor = vec4(vC, g * vA);',
+      '}'
+    ].join('\n'),
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+
+  var diskPoints = new THREE.Points(dGeo, diskMat);
+  scene.add(diskPoints);
+
+  /* ═══════════════════════════════════════════
+     DISK UPDATE (called each frame)
+     ═══════════════════════════════════════════ */
+  function updateDisk(dt, speedMul) {
+    var pos = dGeo.attributes.position.array;
+    var col = dGeo.attributes.color.array;
+    var alp = dGeo.attributes.aAlpha.array;
+    var siz = dGeo.attributes.size.array;
+
+    for (var i = 0; i < N_ALL; i++) {
+      // Advance angle (Keplerian, accumulated)
+      pA[i] += pV[i] * 0.35 * speedMul * dt;
+      var a = pA[i];
+      var r = pR[i];
+      var layer = pLayer[i];
+
+      var x, y, z, alpha;
+
+      if (layer === 0) {
+        /* ── MAIN DISK ── flat ring, tilted */
+        var fx = Math.cos(a) * r;
+        var fz = Math.sin(a) * r;
+        var fy = pY[i];
+        // Tilt rotation around X axis
+        x = fx;
+        y = fy * cosT - fz * sinT;
+        z = fy * sinT + fz * cosT;
+        // Alpha: inner bright, outer dim
+        var t = Math.max(0, Math.min(1, (r - 1.35) / 4.6));
+        alpha = Math.max(0.04, 1.0 - t * 0.9);
+        siz[i] = Math.max(0.6, (1.0 - t * 0.5) * 2.2);
+
+      } else if (layer === 1) {
+        /* ── TOP LENSED ARC ──
+           Light from the far side of the disk (behind BH) bends OVER the top.
+           We model this as: particles in the far half of their orbit (sin(a) > 0
+           in the tilted frame) get displaced upward in an arc that hugs the
+           photon ring radius. The arc height peaks at angle PI/2 (directly behind). */
+        var sinA = Math.sin(a);
+        var cosA = Math.cos(a);
+
+        // Strength: 1 when directly behind (sinA=1), 0 in front (sinA<=0)
+        var strength = Math.max(0, sinA);
+        // Use a smooth power curve for the arc shape
+        var str2 = strength * strength; // smoother falloff at edges
+
+        // Arc height: taller for inner particles (closer to photon ring)
+        var heightScale = 1.6 * (1.5 / Math.max(r, 1.2));
+        var arcH = str2 * heightScale;
+
+        // Radius contracts toward photon ring as particle arcs over
+        var contractedR = r - str2 * (r - 1.12) * 0.5;
+
+        // Position in the arc
+        var ax = cosA * contractedR;
+        var ay = arcH + pArcSpread[i];
+        var az = sinA * contractedR * (1.0 - str2 * 0.7); // compress depth at peak
+
+        // Apply disk tilt
+        x = ax;
+        y = ay * cosT - az * sinT;
+        z = ay * sinT + az * cosT;
+
+        var t = Math.max(0, Math.min(1, (r - 1.1) / 2.8));
+        alpha = str2 * Math.max(0.03, (1.0 - t * 0.8)) * 0.75;
+        siz[i] = Math.max(0.5, (1.0 - t * 0.4) * 1.8);
+
+      } else {
+        /* ── BOTTOM LENSED ARC ── mirror of top */
+        var sinA = Math.sin(a);
+        var cosA = Math.cos(a);
+
+        var strength = Math.max(0, sinA);
+        var str2 = strength * strength;
+
+        var heightScale = 1.6 * (1.5 / Math.max(r, 1.2));
+        var arcH = str2 * heightScale;
+
+        var contractedR = r - str2 * (r - 1.12) * 0.5;
+
+        var ax = cosA * contractedR;
+        var ay = -arcH + pArcSpread[i]; // negative = below
+        var az = sinA * contractedR * (1.0 - str2 * 0.7);
+
+        x = ax;
+        y = ay * cosT - az * sinT;
+        z = ay * sinT + az * cosT;
+
+        var t = Math.max(0, Math.min(1, (r - 1.1) / 2.8));
+        alpha = str2 * Math.max(0.03, (1.0 - t * 0.8)) * 0.6;
+        siz[i] = Math.max(0.5, (1.0 - t * 0.4) * 1.8);
+      }
+
+      // Doppler beaming: approaching side (negative x) brighter
+      var doppler = 1.0 + 0.4 * Math.max(0, -x / Math.max(r, 0.1));
+
+      // Color: inner = bright white/ice-blue, outer = dim grey-blue
+      var ct = (layer === 0)
+        ? Math.max(0, Math.min(1, (r - 1.35) / 4.6))
+        : Math.max(0, Math.min(1, (r - 1.1) / 2.8));
+
+      col[i*3]   = Math.min(1.0, (0.80 + (0.28 - 0.80) * ct) * doppler);
+      col[i*3+1] = Math.min(1.0, (0.91 + (0.35 - 0.91) * ct) * doppler);
+      col[i*3+2] = Math.min(1.0, (1.00 + (0.42 - 1.00) * ct) * doppler);
+
+      alp[i] = alpha;
+      pos[i*3]   = x;
+      pos[i*3+1] = y;
+      pos[i*3+2] = z;
+    }
+
+    dGeo.attributes.position.needsUpdate = true;
+    dGeo.attributes.color.needsUpdate = true;
+    dGeo.attributes.aAlpha.needsUpdate = true;
+    dGeo.attributes.size.needsUpdate = true;
+  }
+
+  /* ═══════════════════════════════════════════
+     SPAGHETTIFICATION
+     ═══════════════════════════════════════════ */
+  var logEls = document.querySelectorAll('.log-entry');
+
+  function updateSpaghet() {
+    var vh = window.innerHeight;
+    var vw = window.innerWidth;
+    var centerY = vh * 0.5;
+
+    // Project black hole to screen coords
+    var bh = new THREE.Vector3(0,0,0).project(camera);
+    var bhX = (bh.x * 0.5 + 0.5) * vw;
+    var bhY = (1 - (bh.y * 0.5 + 0.5)) * vh;
+
+    for (var i = 0; i < logEls.length; i++) {
+      var el = logEls[i];
+      var rect = el.getBoundingClientRect();
+      var elCY = rect.top + rect.height * 0.5;
+      var dist = (elCY - centerY) / vh; // normalized distance from center
+
+      if (dist < 0.1 && dist > -2.0) {
+        // Past center — spaghettify
+        var t = Math.max(0, Math.min(1, (0.1 - dist) / 2.1));
+
+        var tC = t * t * t;          // cubic
+        var tQ = t * t * t * t * t;  // quintic
+
+        var sY = 1.0 + tC * 5.5;
+        var sX = 1.0 - tQ * 0.96;
+        var rot = tC * 15;
+        var blur = tQ * 12;
+
+        // Brightness boost then fade
+        var bright, opac;
+        if (t < 0.12) {
+          bright = 1.0 + t * 4;
+          opac = 1.0;
+        } else if (t < 0.3) {
+          bright = 1.48 - (t - 0.12) * 2.0;
+          opac = 1.0;
+        } else {
+          bright = 1.0;
+          opac = Math.max(0, 1.0 - (t - 0.3) / 0.7);
+        }
+
+        var elCX = rect.left + rect.width * 0.5;
+        var dx = (bhX - elCX) * tQ * 0.7;
+        var dy = (bhY - elCY) * tQ * 0.7;
+
+        el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scaleX(' + sX + ') scaleY(' + sY + ') rotate(' + rot + 'deg)';
+        el.style.filter = 'blur(' + blur + 'px) brightness(' + Math.min(2.0, bright) + ')';
+        el.style.opacity = opac;
+
+      } else if (dist >= 0.1) {
+        // Approaching — gentle fade in and float up
+        var fadeIn = Math.max(0, Math.min(1, (1.2 - dist) * 1.2));
+        el.style.transform = 'translateY(' + ((1 - fadeIn) * 40) + 'px)';
+        el.style.filter = 'none';
+        el.style.opacity = fadeIn;
+      } else {
+        // Consumed
+        el.style.opacity = '0';
+        el.style.filter = 'blur(12px)';
+      }
+    }
+  }
+
+  /* ═══════════════════════════════════════════
+     SCROLL LISTENER
+     ═══════════════════════════════════════════ */
+  window.addEventListener('scroll', function() {
+    var maxS = document.documentElement.scrollHeight - window.innerHeight;
+    targetScroll = Math.min(1, window.pageYOffset / Math.max(maxS, 1));
+  }, { passive: true });
+
+  /* ═══════════════════════════════════════════
+     RESIZE
+     ═══════════════════════════════════════════ */
+  window.addEventListener('resize', function() {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    diskMat.uniforms.uPR.value = renderer.getPixelRatio();
+  });
+
+  /* ═══════════════════════════════════════════
+     FINAL OVERLAY
+     ═══════════════════════════════════════════ */
+  var finalOv = document.getElementById('final-overlay');
+
+  /* ═══════════════════════════════════════════
+     ANIMATION LOOP
+     ═══════════════════════════════════════════ */
+  var clock = new THREE.Clock();
+
+  function animate() {
+    requestAnimationFrame(animate);
+
+    var elapsed = clock.getElapsedTime();
+    var dt = Math.min(elapsed - prevElapsed, 0.05); // cap delta to avoid jumps
+    prevElapsed = elapsed;
+
+    // Smooth scroll lerp
+    scrollProgress += (targetScroll - scrollProgress) * (1 - Math.exp(-6 * dt));
+
+    // Camera lerp + drift
+    camera.position.lerpVectors(cameraStart, cameraEnd, scrollProgress);
+    var driftScale = 1 - scrollProgress * 0.7;
+    camera.position.x += Math.sin(elapsed * 0.10) * 0.07 * driftScale;
+    camera.position.y += Math.cos(elapsed * 0.08) * 0.04 * driftScale;
+    camera.lookAt(0, 0, 0);
+
+    // Billboard the glow plane toward camera
+    glowPlane.lookAt(camera.position);
+
+    // Disk speed ramps with scroll
+    var speedMul = 1.0 + scrollProgress * 5.0;
+
+    // Update shaders
+    starMat.uniforms.uTime.value = elapsed;
+    prMat.uniforms.uTime.value = elapsed;
+
+    // Update disk particles
+    updateDisk(dt, speedMul);
+
+    // Spaghettification
+    updateSpaghet();
+
+    // Final overlay
+    if (scrollProgress > 0.88) {
+      finalOv.style.opacity = Math.min(1, (scrollProgress - 0.88) / 0.12);
+    } else {
+      finalOv.style.opacity = '0';
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  animate();
+
+})();
+</script>
+</body>
+</html>
